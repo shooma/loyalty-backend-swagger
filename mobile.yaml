@@ -1439,14 +1439,14 @@ paths:
         an empty list rather than an error.
 
         Wallet history for the member's current country, newest first: purchases,
-        point conversions and manual adjustments. Wallets are isolated per
+        point conversions and adjustments. Wallets are isolated per
         country, so events from the other country are never included and
         switching country switches the whole history.
 
-        One row per event. Everything about a visit stays inside its own row -
-        points earned, vouchers spent, vouchers handed out and the confirmed staff
-        discount applied - rather than being split across extra rows. Rows with
-        `points: 0` are real: a basket too small to earn anything is still a visit.
+        Each purchase row records points, vouchers and staff discounts at checkout.
+        A credit after profile verification appears as an adjustment when the
+        purchase and verification fall on the same calendar day in the shop's time zone.
+        Purchase rows may have `points: 0`.
         Use `staff_discount_cents`, not the member's current profile rate, to decide
         whether that receipt gets a Staff discount chip, and label the chip with
         that row's `staff_discount_percent`.
@@ -4632,7 +4632,7 @@ components:
         note:
           type: string
           nullable: true
-          description: Reason text, present on manual adjustments.
+          description: Reason text for an adjustment.
         vouchers_used:
           type: array
           description: Vouchers the member spent on this purchase.
@@ -4752,8 +4752,9 @@ components:
         - conversion
         - adjustment
       description: |
-        `purchase` - a till visit; `conversion` - Head Office turned points into
-        vouchers (always a debit); `adjustment` - a manual back-office correction.
+        A `purchase` records a till visit. A `conversion` records points debited
+        when Head Office issues vouchers. An `adjustment` records a points
+        correction or a credit following profile verification.
 
     WalletHistoryStore:
       type: object

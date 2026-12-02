@@ -429,13 +429,12 @@ runs automatically at 00:00 on each planned date.
 country, newest first, two years back. Because wallets are isolated per country,
 switching IE/NI switches the whole history with it.
 
-One row per event, and everything about a visit stays inside that row. A purchase
-carries its points, the vouchers spent on it (`vouchers_used`) and the vouchers it
-handed out (`vouchers_earned`) — there are no extra zero-point rows to stitch
-together. Rows with `points: 0` are genuine: a basket too small to earn anything
-is still a visit worth showing. `type` is `purchase`, `conversion` (Head Office
-turning points into vouchers — always negative points, dated the day HO scheduled)
-or `adjustment` (a manual back-office correction, which may have no store).
+A `purchase` row carries the checkout points, the vouchers spent
+(`vouchers_used`) and those issued (`vouchers_earned`). A purchase can have
+`points: 0`. A `conversion` records points debited for vouchers on the date
+Head Office scheduled. An `adjustment` records a back-office correction or a
+credit after profile verification for a purchase made on the same calendar
+day in the shop's time zone. The adjustment's `note` explains the reason.
 
 A purchase also carries `staff_discount_cents`: the staff discount confirmed as
 applied to that receipt in minor currency units. A positive value is reconciled
