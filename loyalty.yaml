@@ -824,6 +824,10 @@ components:
             the total minus the matching get-member discount_total is also accepted.
             Both formats require matching basket items and quantities and tenders
             minus change matching the final line sum to confirm the discount.
+            When the till books part of the discount in promo_amount or takes less
+            than offered on promo lines, tenders minus change from the get-member
+            total minus discount_total up to (not including) that total, and no more
+            than the final line sum, also confirm it, and this field may then also be the amount charged.
           example: 2590
         change:
           type: integer
