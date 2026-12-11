@@ -2031,6 +2031,11 @@ paths:
         (country-specific plus country-less campaigns). The app can use this
         response for the Home carousel and for a listing filter/selector.
 
+        `image_url` is the image of the calling branded app (Polonez or
+        Eastore, taken from the session) when marketing set one for that app,
+        otherwise the campaign's shared image. Everything else in a card is
+        the same for both apps.
+
         Visibility is controlled by the backend: only active campaigns whose
         publication window has started and whose validity has not expired are
         returned. Switch country with `PUT /me/country`.
@@ -2250,6 +2255,8 @@ paths:
             type: string
             enum:
               - campaign-image
+              - campaign-image-polonez
+              - campaign-image-eastore
               - campaign-leaflet
               - offer-image
               - banner-image
@@ -3312,7 +3319,10 @@ components:
         image_url:
           type: string
           nullable: true
-          description: Mobile-relative URL for the campaign image.
+          description: |
+            Campaign image for the calling app: its own image when set,
+            otherwise the shared one. An absolute CDN URL, or a mobile-relative
+            media path while the CDN copy is not published.
           example: /offers/media/campaign-image/101
         leaflet_url:
           type: string

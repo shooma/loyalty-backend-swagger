@@ -825,7 +825,8 @@ curl -s "$BASE/api/v1/mobile/offers/campaigns" \
 Each campaign includes:
 
 - `id`, `title`, `description`, `country` (`null` = both countries)
-- `image_url` — mobile-relative media URL, e.g. `/offers/media/campaign-image/101`
+- `image_url` — image of the calling app (Polonez or Eastore, from the session) when
+  marketing set one, otherwise the shared campaign image; e.g. `/offers/media/campaign-image/101`
 - `leaflet_url` — optional campaign PDF leaflet
 - `valid_from`, `valid_until`
 - `offer_count`
@@ -875,6 +876,8 @@ records and returns 404 otherwise.
 Supported `kind` values:
 
 - `campaign-image`
+- `campaign-image-polonez`
+- `campaign-image-eastore`
 - `campaign-leaflet`
 - `offer-image`
 - `banner-image`
