@@ -465,6 +465,8 @@ components:
         Discount that POS should apply or print on the receipt.
         Only positive discounts must be returned.
         Voucher and staff discounts are distributed proportionally across eligible basket lines only.
+        Vouchers go first to lines outside the product groups (ProdGroup1 + ProdGroup2) of lines with
+        promoamount above zero; only the rest goes to the promoted groups.
       properties:
         line_number:
           type: string
