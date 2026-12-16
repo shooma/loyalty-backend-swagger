@@ -827,9 +827,15 @@ Each campaign includes:
 - `id`, `title`, `description`, `country` (`null` = both countries)
 - `image_url` — image of the calling app (Polonez or Eastore, from the session) when
   marketing set one, otherwise the shared campaign image; e.g. `/offers/media/campaign-image/101`
-- `leaflet_url` — optional campaign PDF leaflet
+- `leaflet_url` — absolute CDN URL or mobile-relative origin path for the campaign PDF.
+  The calling app comes from the session. A leaflet is shown in both apps by default,
+  including for older campaigns with no app selection. The key is always present
+  and is `null` when there is no PDF or the session is outside the selected audience.
 - `valid_from`, `valid_until`
 - `offer_count`
+
+Leaflet targeting controls the button on the campaign card. Links already issued
+follow the existing public origin and CDN availability rules.
 
 ### Offers listing
 

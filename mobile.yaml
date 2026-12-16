@@ -2033,8 +2033,8 @@ paths:
 
         `image_url` is the image of the calling branded app (Polonez or
         Eastore, taken from the session) when marketing set one for that app,
-        otherwise the campaign's shared image. Everything else in a card is
-        the same for both apps.
+        otherwise the campaign's shared image. `leaflet_url` follows the
+        campaign's leaflet audience using the same session app.
 
         Visibility is controlled by the backend: only active campaigns whose
         publication window has started and whose validity has not expired are
@@ -3327,7 +3327,12 @@ components:
         leaflet_url:
           type: string
           nullable: true
-          description: Mobile-relative URL for the optional campaign PDF leaflet.
+          description: |
+            Absolute CDN URL or mobile-relative origin path for the campaign PDF.
+            Both apps receive the URL by default, including for campaigns with no
+            audience set. Always present, with null when the PDF is absent or the
+            session app is outside the leaflet audience. Public media URLs keep
+            their existing availability rules.
           example: /offers/media/campaign-leaflet/101
         valid_from:
           type: string
