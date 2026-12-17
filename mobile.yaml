@@ -1918,6 +1918,11 @@ paths:
       tags:
         - Mobile - Vouchers
       summary: Get one of my vouchers
+      description: |
+        Only a voucher of the member's current country is returned; one of the
+        other country is a 404. A push or Notification Center card can name a
+        voucher of the other country: compare its `country` with the app's
+        current country and offer a region switch before opening the voucher.
       operationId: mobileGetVoucher
       security:
         - MobileBearerAuth: []
@@ -4317,6 +4322,7 @@ components:
         - is_read
         - read_at
         - action
+        - country
       properties:
         id:
           type: string
@@ -4361,6 +4367,14 @@ components:
           description: When the member opened it, UTC; null while unread.
         action:
           $ref: '#/components/schemas/NotificationAction'
+        country:
+          type: string
+          nullable: true
+          enum: [ie, ni, null]
+          description: |
+            Market the member was in when the event happened. The feed is not
+            filtered by country, so it can differ from the app's current one.
+            Null means unknown.
 
     NotificationAction:
       type: object
@@ -4844,6 +4858,7 @@ components:
         - product_price_cents
         - product_items
         - source
+        - country
       properties:
         code:
           type: string
@@ -4875,6 +4890,13 @@ components:
           example: 2500
         currency:
           $ref: '#/components/schemas/Currency'
+        country:
+          type: string
+          nullable: true
+          enum: [ie, ni, null]
+          description: |
+            Market the voucher is valid in (where it can be redeemed). Null
+            means unknown.
         valid_from:
           type: string
           nullable: true

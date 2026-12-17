@@ -336,7 +336,7 @@ Paths use the canonical prefix; the `/odoo/...` fallback works too (see §1).
 | GET | `/api/v1/mobile/me/points-history` | Wallet history, cursor-paginated (filters: `limit`, `cursor`); current country, 2 years back |
 | POST | `/api/v1/mobile/me/visits/{entry_id}/feedback` | Rate one visit from the history (once per visit) |
 | GET | `/api/v1/mobile/vouchers` | List my vouchers, current country (filters: `status`, `amount`, `q`) |
-| GET | `/api/v1/mobile/vouchers/{code}` | One of my vouchers (404 if not mine) |
+| GET | `/api/v1/mobile/vouchers/{code}` | One of my vouchers, current country (404 if not mine); DTO has `country` |
 | POST | `/api/v1/mobile/vouchers/claim` | Claim a printed voucher by code |
 | GET | `/api/v1/mobile/offers/campaigns` | Visible offer campaigns for current country |
 | GET | `/api/v1/mobile/offers` | Paginated offers + banners (filters: `campaign_id`, `limit`, `offset`) |
@@ -652,7 +652,8 @@ Content-Type: application/json
     "event_type": "voucher_welcome",
     "action": "vouchers",
     "action_ref": "",
-    "application": "eastore"
+    "application": "eastore",
+    "country": "ie"
   }
 }
 ```
@@ -682,6 +683,12 @@ Content-Type: application/json
 - No redeem codes, amounts, names, phone numbers or e-mail addresses are ever
   put in a payload — it shows on a lock screen. A voucher push opens the list;
   fetch the detail through the API as usual.
+- `country` (`ie`/`ni`; empty string if unknown) is the market the event belongs
+  to; it can differ from the app's current country. `GET /vouchers/<code>` only
+  finds vouchers of the current country, so on a mismatch ask the member to
+  switch region (`PUT /me/country`) before opening the voucher; never switch
+  silently. The same field in the voucher and notification-card DTOs is `null`
+  when unknown: treat it as unknown and open the voucher without asking.
 - `application` tells you which branded app the message was meant for. Ignore a
   payload whose value is not your own build.
 
