@@ -1864,10 +1864,17 @@ paths:
         - Mobile - Vouchers
       summary: List my vouchers
       description: |
-        Returns the member's vouchers, soonest-to-expire first. By default only
-        usable vouchers (`Active` + `Issued`) are returned; pass `status` to
-        widen into history. Optional `amount` (exact discount in cents) and `q`
-        (substring over voucher description and code) filter the list.
+        Returns the member's vouchers. By default only usable vouchers
+        (`Active` + `Issued`) are returned; pass `status` to widen into history.
+
+        Order: soonest-to-expire first whenever the request includes `active`
+        or `issued` (and by default). A history-only request (`used`, `expired`,
+        `revoked`, in any mix) is newest event first: `redeemed_at` for used,
+        `revoked_at` for revoked, the end of the `valid_until` day for expired.
+        Vouchers without an event date come last.
+
+        Optional `amount` (exact discount in cents) and `q` (substring over
+        voucher description and code) filter the list.
 
         Scoped to the member's current country: only vouchers belonging to that
         country's programmes are returned (switch with `PUT /me/country`).
@@ -4852,6 +4859,7 @@ components:
         - valid_until
         - received_at
         - redeemed_at
+        - revoked_at
         - receipt
         - qr_code_payload
         - printed
@@ -4922,6 +4930,11 @@ components:
           format: date-time
           nullable: true
           description: When the voucher was redeemed at the till; null if unused.
+        revoked_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the voucher was revoked in the back office; null if it was not revoked.
         receipt:
           type: string
           nullable: true

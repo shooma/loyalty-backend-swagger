@@ -727,7 +727,8 @@ API), not in the app. Money fields are in cents.
 
 ### Listing
 
-`GET /vouchers` returns the member's vouchers, soonest-to-expire first:
+`GET /vouchers` returns the member's vouchers, soonest-to-expire first (a history-only
+`?status=` is newest event first, see below):
 
 ```bash
 curl -s "$BASE/api/v1/mobile/vouchers" -H "Authorization: Bearer $TOKEN" | jq
@@ -735,6 +736,9 @@ curl -s "$BASE/api/v1/mobile/vouchers" -H "Authorization: Bearer $TOKEN" | jq
 
 - `?status=` — comma-separated `active,issued,used,expired,revoked`. Default
   `active,issued` (usable now/soon). Pass e.g. `?status=used,expired` for history.
+  A history-only request (`used`, `expired`, `revoked` in any mix) is sorted newest
+  event first: `redeemed_at` (used), `revoked_at` (revoked), end of the `valid_until`
+  day (expired); vouchers without an event date last.
 - `?amount=` — exact discount value in cents (e.g. `500` = €5).
 - `?q=` — substring over voucher description and code.
 
@@ -755,7 +759,7 @@ a paper receipt to the member:
 
 DTO: `code`, `type`, `source`, `status`, `description`, `discount_cents`,
 `min_purchase_cents`, `product_price_cents`, `product_items`, `valid_from`,
-`valid_until`, `received_at`, `redeemed_at`, `receipt`, `qr_code_payload`,
+`valid_until`, `received_at`, `redeemed_at`, `revoked_at`, `receipt`, `qr_code_payload`,
 `printed`.
 
 Status lifecycle: `Issued` → `Active` → `Used` / `Expired` / `Revoked`.
