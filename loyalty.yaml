@@ -49,15 +49,15 @@ paths:
         - Department 7/07/007 (alcohol), department 19 (Health Care: medicines, supplements, sanitisers) and department 20 + group 660 (DRS) are excluded from staff and voucher discounts
         - Staff discount is granted only when `qr_code` carries the app's valid daily QR code (`lq1.`). The permanent card number (Apple/Google Wallet, plastic card, typed in) and `phone` identify the member for points and vouchers only
         - Vouchers apply in full or not at all; a discount voucher needs `max(minimum purchase, nominal)` of remaining eligible spend
-        - Vouchers funded from a member's points wallet are the member's own money, not a shop discount: they ignore minimum-purchase thresholds, do not consume the qualifying spend other vouchers are measured against, and are not limited by the maximum basket discount
-        - No voucher of any kind is ever spent on an excluded line - alcohol, Health Care or DRS: the value of all applied vouchers together never exceeds the eligible lines, so an excluded line is always paid for in full. This binds wallet vouchers too, so a wallet voucher does reduce what is left for other vouchers to discount
+        - An `individual` voucher with no minimum purchase (empty or 0) is a money voucher, however it was issued (converted points, staff package, money campaign or by hand): it does not consume the qualifying spend other vouchers are measured against and is not limited by the maximum basket discount. An `individual` voucher with a minimum above 0 is a discount voucher. The request and response format is the same for both
+        - No voucher of any kind is ever spent on an excluded line - alcohol, Health Care or DRS: the value of all applied vouchers together never exceeds the eligible lines, so an excluded line is always paid for in full. This binds money vouchers too, so a money voucher does reduce what is left for other vouchers to discount
         - Every applied voucher must leave at least the configured minimum amount payable on the order (default 5 cents/pence, configurable from 0 to 100; 0 switches the floor off and does allow a basket to be paid entirely with vouchers). The floor is measured against the whole order, excluded lines included, since the customer pays for those in full
         - The order the cashier scans voucher codes in does not affect the result: the backend weighs every combination of the applicable vouchers and applies the one worth most to the customer. At most 12 vouchers are weighed per receipt; anything past that is reported as not applied. A free-product voucher is not weighed at all: once a product it covers is on the receipt it is always applied, and the money vouchers are weighed against what is left
         - `vouchers` is cumulative: every call must carry all codes selected for this receipt so far; repeated codes are deduplicated
         - Using a welcome, birthday or Spend & Save voucher, or any individual voucher (manual, staff package, points, campaign), does not cost the customer the next one. This includes anonymous receipt-issued x_off_y vouchers: their redeemed amount is added back to the eligible spend used for automatic issuance. A basket of 25.00 paid down to 20.00 with a 5 off 25 voucher still earns the next 5 off 25 under the applicable rules. Points stay on final net eligible spend. A staff %-discount and free-product vouchers still reduce the issuance base. The add-back requires reconciliation with the matching get-member offer; otherwise issuance uses the net amount
         - The next voucher follows the purchase's member identity and audience rules. Without a member it is anonymous and printed on the receipt; an identified member redeeming an anonymous voucher receives the next voucher in their own account
         - Send `get-member` the **gross** basket: the backend subtracts the loyalty discounts itself, and an already-discounted basket understates the eligible spend
-        - `discount_total` includes vouchers funded from the member's points wallet, which are not limited by the maximum basket discount, so it may exceed that percentage of the basket
+        - `discount_total` includes money vouchers, which are not limited by the maximum basket discount, so it may exceed that percentage of the basket
         - Business validation errors such as expired vouchers, missing amount thresholds, or unknown member flows should be returned in the `200` payload
         - The operating country (IE/NI) and currency are determined by the `shop_id`'s shop, not by the member. `points_balance` reflects the member's wallet for that country, and a voucher belonging to the other country is reported as not applied with `reason_code: WRONG_COUNTRY`.
         - One bearer token serves every till; `shop_id` + `pos_id` (or the `X-Pos-Id` header) identify it. A new till of a known shop is registered on its first request (`pos_id` must be two digits, e.g. `01`); archived tills and unknown shops get `403`
@@ -524,8 +524,8 @@ components:
             the shortfall; otherwise a basket holding excluded goods still reports
             `LOW_PURCHASE_AMOUNT`. A basket with more than one kind reports one code -
             alcohol first, then Health Care, then DRS - and names them all in `reason`),
-            `DISCOUNT_CAP_REACHED` (shop discounts only; never reported for a
-            wallet-funded voucher),
+            `DISCOUNT_CAP_REACHED` (discount vouchers only; never reported for a
+            money voucher),
             `PRODUCT_NOT_IN_BASKET` (a free-product voucher, and none of the
             products it covers is on this receipt),
             `NOT_APPLICABLE` (catch-all: the voucher was not applied and no other
