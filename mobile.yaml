@@ -1183,17 +1183,30 @@ paths:
         - Mobile - Profile
       summary: Request email verification code
       description: |
-        Creates a 6-digit code and transactionally queues an email to the address
-        currently saved on the profile. Success means queued, not SMTP acceptance
-        or inbox delivery. Temporary delivery failures are retried; duplicates are
-        possible. No delivery attempt starts after the code expires.
-        The mail names the brand of the session's own `application`, so it takes no body.
+        Transactionally queues an email with a 6-digit code to the address
+        currently saved on the profile. A code is valid for 24 hours.
+
+        While the last code is still valid and the address is the same, a repeated
+        request sends that code again: an earlier email keeps working, the deadline
+        does not move and failed attempts are not reset. A new code is issued only
+        when the previous one was used, expired or locked, or the address changed.
+        `expires_in` is the time the code really has left, so it is below 86400
+        for a repeated code.
+
+        Every queued email counts towards the limits of 1 per minute and 5 per hour.
+        On 503 nothing changes: the earlier code keeps working and the failed
+        request does not count.
+
+        Success means queued, not SMTP acceptance or inbox delivery. Temporary
+        delivery failures are retried; duplicates are possible. No delivery attempt
+        starts after the code expires. The mail names the brand of the session's own
+        `application`, so it takes no body (an empty JSON object is accepted).
       operationId: mobileRequestEmailVerification
       security:
         - MobileBearerAuth: []
       responses:
         '200':
-          description: Email verification code created and email queued for delivery.
+          description: Email with a new or still valid code queued for delivery.
           content:
             application/json:
               schema:
@@ -4139,6 +4152,7 @@ components:
       properties:
         expires_in:
           type: integer
+          description: Seconds until the sent code expires.
           example: 86400
         retry_after:
           type: integer

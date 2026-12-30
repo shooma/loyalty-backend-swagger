@@ -327,7 +327,7 @@ Paths use the canonical prefix; the `/odoo/...` fallback works too (see §1).
 | PUT | `/api/v1/mobile/me/country` | Switch operating country IE/NI (points/vouchers not transferred) |
 | POST | `/api/v1/mobile/me/delete` | Request account deletion (72h cancellation window) |
 | POST | `/api/v1/mobile/me/delete/cancel` | Restore an account pending deletion |
-| POST | `/api/v1/mobile/me/email/request` | Request email verification code |
+| POST | `/api/v1/mobile/me/email/request` | Email a verification code; repeats the live one while it is valid for the same address |
 | POST | `/api/v1/mobile/me/email/verify` | Verify email code |
 | GET/PATCH | `/api/v1/mobile/me/preferences/{application}` | Read/update Eastore or Polonez communication preferences |
 | GET | `/api/v1/mobile/me/card` | Digital card + points, conversion progress/date, currency + daily QR batch (current country) |
